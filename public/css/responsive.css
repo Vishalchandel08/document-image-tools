@@ -8,65 +8,95 @@
     order: 3;
     width: 100%;
     justify-content: space-between;
+    overflow-x: auto;
   }
 
   .nav-tab {
     flex: 1;
-    text-align: center;
+    justify-content: center;
     padding: 8px 10px;
   }
 
+  .converter-controls {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .controls-divider {
+    display: none;
+  }
+
   .pdf-layout,
-  .docs-layout {
+  .docs-layout,
+  .faq-layout {
     grid-template-columns: 1fr;
+  }
+
+  .faq-list {
+    border-left: 0;
+    padding-left: 0;
   }
 
   .preview-card {
     position: static;
   }
+
+  .steps-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .step-connector {
+    display: none;
+  }
 }
 
-@media (max-width: 640px) {
-  .container {
-    padding: 0 14px;
-    margin: 20px auto 28px;
+@media (max-width: 720px) {
+  .explore-grid {
+    grid-template-columns: 1fr;
   }
 
-  .header-inner {
-    padding: 10px 14px;
+  .converter-controls {
+    grid-template-columns: 1fr;
   }
 
-  .panel-header h2 {
-    font-size: 1.45rem;
+  .hero-heading h2 {
+    font-size: 1.75rem;
   }
 
+  .section-title,
+  .faq-intro h2 {
+    font-size: 1.5rem;
+  }
+
+  .faq-intro h2 br {
+    display: none;
+  }
+
+  .converter-card,
   .card {
-    padding: 16px;
-    border-radius: 14px;
+    padding: 18px;
+    border-radius: 16px;
   }
 
-  .brand-sub,
+  .guest-badge,
   .user-name {
     display: none;
   }
 
-  .guest-badge {
-    font-size: 0.68rem;
-    padding: 4px 8px;
+  .btn-google span {
+    display: none;
   }
 
-  .controls-grid {
-    grid-template-columns: 1fr;
+  .btn-google {
+    padding: 8px 10px;
   }
 
   .result-item,
   .result-box,
-  .working-banner {
+  .working-banner,
+  .converter-footer,
+  .footer-inner {
     flex-direction: column;
     align-items: flex-start;
-  }
-
-  .dropzone {
-    padding: 30px 16px;
   }
 }

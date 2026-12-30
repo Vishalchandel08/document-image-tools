@@ -108,14 +108,87 @@ function initTheme() {
   const toggle = document.getElementById('themeToggle');
   const saved = localStorage.getItem('doc_tools_theme') || 'light';
   document.documentElement.setAttribute('data-theme', saved);
-  toggle.textContent = saved === 'dark' ? '☀️' : '🌙';
+
+  function renderIcon(theme) {
+    toggle.innerHTML =
+      theme === 'dark'
+        ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>'
+        : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  }
+
+  renderIcon(saved);
 
   toggle.addEventListener('click', () => {
     const current = document.documentElement.getAttribute('data-theme') || 'light';
     const next = current === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', next);
     localStorage.setItem('doc_tools_theme', next);
-    toggle.textContent = next === 'dark' ? '☀️' : '🌙';
+    renderIcon(next);
+  });
+}
+
+function initLandingInteractions() {
+  // Collapsible Advanced options inside Image Converter
+  const advToggle = document.getElementById('advancedToggle');
+  const advPanel = document.getElementById('advancedOptions');
+  if (advToggle && advPanel) {
+    advToggle.addEventListener('click', () => {
+      const isOpen = advToggle.getAttribute('aria-expanded') === 'true';
+      advToggle.setAttribute('aria-expanded', String(!isOpen));
+      advPanel.classList.toggle('hidden', isOpen);
+    });
+  }
+
+  // Explore More Tools cards jump to matching tab
+  document.querySelectorAll('[data-goto-tab]').forEach((card) => {
+    card.addEventListener('click', () => {
+      const tabName = card.dataset.gotoTab;
+      const targetTab = document.querySelector(`.nav-tab[data-tab="${tabName}"]`);
+      if (targetTab) {
+        targetTab.click();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      const focusId = card.dataset.focusId;
+      if (focusId) {
+        setTimeout(() => {
+          const el = document.getElementById(focusId);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.focus();
+          }
+        }, 120);
+      }
+    });
+  });
+
+  // FAQ accordion
+  document.querySelectorAll('.faq-item').forEach((item) => {
+    const btn = item.querySelector('.faq-question');
+    const icon = item.querySelector('.faq-icon');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      const willOpen = !item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach((other) => {
+        other.classList.remove('open');
+        const otherBtn = other.querySelector('.faq-question');
+        const otherIcon = other.querySelector('.faq-icon');
+        if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
+        if (otherIcon) otherIcon.textContent = '+';
+      });
+      if (willOpen) {
+        item.classList.add('open');
+        btn.setAttribute('aria-expanded', 'true');
+        if (icon) icon.textContent = '\u2212';
+      }
+    });
+  });
+
+  // Footer info links
+  document.querySelectorAll('[data-toast-info]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      showToast(link.dataset.toastInfo, 'info');
+    });
   });
 }
 
@@ -135,6 +208,7 @@ window.AppUtils = { formatBytes, showToast, fetchAuthStatus, renderAuthUI, syncG
 document.addEventListener('DOMContentLoaded', () => {
   initTheme();
   initTabs();
+  initLandingInteractions();
   initAuthQueryToast();
 
   document.getElementById('logoutBtn').addEventListener('click', async () => {

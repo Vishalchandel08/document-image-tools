@@ -17,6 +17,7 @@
   <script src="/js/google-docs.js" defer></script>
 </head>
 <body>
+  <!-- TOP NAVIGATION -->
   <header class="app-header">
     <div class="header-inner">
       <div class="brand">
@@ -26,16 +27,51 @@
       </div>
 
       <nav class="nav-tabs" aria-label="Tools navigation">
-        <button type="button" class="nav-tab active" data-tab="images">Image Converter</button>
-        <button type="button" class="nav-tab" data-tab="pdf">PDF Editor</button>
-        <button type="button" class="nav-tab" data-tab="docs">Google Docs</button>
+        <button type="button" class="nav-tab active" data-tab="images">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <circle cx="8.5" cy="8.5" r="1.5" />
+            <path d="M21 15l-5-5L5 21" />
+          </svg>
+          <span>Image Converter</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="pdf">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="8" y1="13" x2="16" y2="13" />
+            <line x1="8" y1="17" x2="13" y2="17" />
+          </svg>
+          <span>PDF Editor</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="docs">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="8" y1="12" x2="16" y2="12" />
+            <line x1="8" y1="16" x2="16" y2="16" />
+          </svg>
+          <span>Google Docs</span>
+        </button>
       </nav>
 
       <div class="header-actions">
         <span id="guestBadge" class="guest-badge" title="Free guest image conversions remaining">3/3 free</span>
-        <button type="button" id="themeToggle" class="icon-btn" title="Toggle light/dark theme" aria-label="Toggle theme">🌙</button>
+        <button type="button" id="themeToggle" class="icon-btn" title="Toggle light/dark theme" aria-label="Toggle theme">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
         <div id="authArea" class="auth-area">
-          <a href="/api/auth/google" id="signInBtn" class="btn btn-primary btn-sm">Sign in with Google</a>
+          <a href="/api/auth/google" id="signInBtn" class="btn-google">
+            <svg width="17" height="17" viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/>
+              <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4c-7.7 0-14.4 4.3-17.7 10.7z"/>
+              <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+              <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/>
+            </svg>
+            <span>Sign in with Google</span>
+          </a>
           <div id="userMenu" class="user-menu hidden">
             <img id="userAvatar" class="user-avatar" alt="User avatar" />
             <span id="userName" class="user-name"></span>
@@ -46,221 +82,491 @@
     </div>
   </header>
 
-  <main class="container">
-    <div id="toastBanner" class="toast hidden" role="status" aria-live="polite"></div>
+  <main class="main-wrap">
+    <div class="toast-wrap">
+      <div id="toastBanner" class="toast hidden" role="status" aria-live="polite"></div>
+    </div>
 
-    <!-- MODULE A: IMAGE CONVERTER -->
+    <!-- ================= MODULE A: IMAGE CONVERTER ================= -->
     <section id="tab-images" class="tab-panel active">
-      <div class="panel-header">
-        <div>
-          <span class="module-kicker">Image Studio</span>
-          <h2>Image Format Converter</h2>
-          <p>Convert, compress, and resize JPG, PNG, WebP, and AVIF images. Files are deleted automatically after download.</p>
+      <div class="hero-band">
+        <div class="container">
+          <div class="hero-heading">
+            <h2>Image Format Converter</h2>
+            <p>Convert, compress and resize images in a few clicks.</p>
+          </div>
+
+          <div class="converter-card">
+            <div id="imgDropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload images">
+              <input type="file" id="imgInput" accept=".jpg,.jpeg,.png,.webp,.avif,.gif,.tiff,.tif" multiple hidden />
+
+              <!-- Custom Photo Upload SVG Illustration -->
+              <svg class="dropzone-art" width="160" height="110" viewBox="0 0 180 124" fill="none" aria-hidden="true">
+                <!-- sparkles -->
+                <path d="M22 44l2.5 6.5L31 53l-6.5 2.5L22 62l-2.5-6.5L13 53l6.5-2.5L22 44z" fill="#A78BFA"/>
+                <path d="M158 32l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5z" fill="#8B5CF6"/>
+                <circle cx="148" cy="54" r="3" fill="#C4B5FD"/>
+                <!-- back right photo card -->
+                <g transform="rotate(9 120 62)">
+                  <rect x="82" y="24" width="76" height="62" rx="10" fill="#DDD6FE"/>
+                  <rect x="88" y="30" width="64" height="50" rx="6" fill="#C4B5FD"/>
+                  <path d="M88 68l18-18 14 14 12-10 20 18v8H88V68z" fill="#8B5CF6" opacity="0.6"/>
+                </g>
+                <!-- front left photo card -->
+                <g transform="rotate(-7 74 58)">
+                  <rect x="30" y="22" width="84" height="68" rx="11" fill="#FFFFFF" stroke="#E2DEFF" stroke-width="2"/>
+                  <rect x="37" y="29" width="70" height="54" rx="7" fill="#EDE9FE"/>
+                  <circle cx="88" cy="44" r="7" fill="#FDBA74"/>
+                  <path d="M37 74l20-21 15 15 13-11 22 20v6H37v-9z" fill="#7C3AED" opacity="0.72"/>
+                  <path d="M37 74l16-14 12 12 14-8 28 19H37v-9z" fill="#5B21B6" opacity="0.5"/>
+                </g>
+                <!-- upload badge -->
+                <circle cx="90" cy="90" r="22" fill="#FFFFFF"/>
+                <circle cx="90" cy="90" r="18" fill="url(#uplGrad)"/>
+                <path d="M90 97V84m0 0l-5 5m5-5l5 5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <defs>
+                  <linearGradient id="uplGrad" x1="72" y1="72" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#6366F1"/>
+                    <stop offset="1" stop-color="#7C3AED"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+
+              <span class="btn-choose-files">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/>
+                </svg>
+                Choose Files
+              </span>
+              <p class="dropzone-title">or drag and drop images here</p>
+              <p class="dropzone-hint">JPG, PNG, WebP, AVIF, GIF, TIFF &bull; Up to 10 images, 10 MB each</p>
+            </div>
+
+            <ul id="imgFileList" class="file-list"></ul>
+
+            <!-- INLINE CONTROLS BAR -->
+            <div class="converter-controls">
+              <label class="field inline-format">
+                <span>Output Format</span>
+                <select id="imgFormat">
+                  <option value="png">PNG</option>
+                  <option value="jpg">JPG</option>
+                  <option value="webp" selected>WebP</option>
+                  <option value="avif">AVIF</option>
+                </select>
+              </label>
+
+              <label class="field inline-quality">
+                <span>Quality: <strong id="imgQualityValue">85</strong>%</span>
+                <input type="range" id="imgQuality" min="1" max="100" value="85" />
+              </label>
+
+              <div class="controls-divider" aria-hidden="true"></div>
+
+              <button type="button" id="advancedToggle" class="advanced-toggle" aria-expanded="false" aria-controls="advancedOptions">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <line x1="4" y1="6" x2="20" y2="6" /><circle cx="9" cy="6" r="2" fill="currentColor" />
+                  <line x1="4" y1="12" x2="20" y2="12" /><circle cx="15" cy="12" r="2" fill="currentColor" />
+                  <line x1="4" y1="18" x2="20" y2="18" /><circle cx="11" cy="18" r="2" fill="currentColor" />
+                </svg>
+                <span>Advanced options</span>
+                <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- COLLAPSIBLE ADVANCED OPTIONS -->
+            <div id="advancedOptions" class="advanced-panel hidden">
+              <div class="controls-grid">
+                <label class="field">
+                  <span>Max Width (px)</span>
+                  <input type="number" id="imgWidth" min="1" max="10000" placeholder="Auto" />
+                </label>
+
+                <label class="field">
+                  <span>Max Height (px)</span>
+                  <input type="number" id="imgHeight" min="1" max="10000" placeholder="Auto" />
+                </label>
+
+                <label class="field">
+                  <span>Resize Fit</span>
+                  <select id="imgFit">
+                    <option value="inside" selected>Inside (preserve ratio)</option>
+                    <option value="cover">Cover (crop)</option>
+                    <option value="contain">Contain</option>
+                    <option value="fill">Fill (stretch)</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div class="converter-footer">
+              <p class="privacy-note">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <path d="M9 12l2 2 4-4" />
+                </svg>
+                <span>Files are deleted automatically after download.</span>
+              </p>
+
+              <div class="actions-compact">
+                <button type="button" id="imgClearBtn" class="btn btn-outline">Clear</button>
+                <button type="button" id="imgConvertBtn" class="btn btn-primary" disabled>
+                  <span>Convert Images</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="imgResults" class="card results-card hidden">
+            <h3>Converted Files</h3>
+            <div id="imgResultsList" class="results-list"></div>
+          </div>
         </div>
       </div>
 
-      <div class="card">
-        <div id="imgDropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload images">
-          <input type="file" id="imgInput" accept=".jpg,.jpeg,.png,.webp,.avif,.gif,.tiff,.tif" multiple hidden />
-          <div class="dropzone-icon" aria-hidden="true">🖼️</div>
-          <p class="dropzone-title">Drop images here or click to browse</p>
-          <p class="dropzone-hint">Up to 10 images &bull; Max 10 MB each &bull; JPG, PNG, WebP, AVIF, GIF, TIFF</p>
+      <!-- EXPLORE MORE TOOLS -->
+      <section class="section-band section-white">
+        <div class="container">
+          <h2 class="section-title">Explore more tools</h2>
+          <div class="explore-grid">
+            <button type="button" class="tool-card" data-goto-tab="pdf">
+              <span class="tool-card-arrow" aria-hidden="true">&#8599;</span>
+              <div class="tool-card-icon">
+                <svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                  <ellipse cx="38" cy="40" rx="20" ry="14" fill="#FEE2E2" opacity="0.7"/>
+                  <path d="M16 10h22l12 12v30a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4z" fill="#FCA5A5"/>
+                  <path d="M38 10l12 12H40a2 2 0 0 1-2-2V10z" fill="#EF4444" opacity="0.6"/>
+                  <rect x="16" y="30" width="28" height="16" rx="4" fill="#EF4444"/>
+                  <text x="30" y="42" text-anchor="middle" fill="#FFF" font-family="Montserrat, sans-serif" font-size="10" font-weight="800">PDF</text>
+                </svg>
+              </div>
+              <h3>PDF Editor</h3>
+              <p>Edit text and annotate PDFs.</p>
+            </button>
+
+            <button type="button" class="tool-card" data-goto-tab="docs">
+              <span class="tool-card-arrow" aria-hidden="true">&#8599;</span>
+              <div class="tool-card-icon">
+                <svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                  <ellipse cx="40" cy="40" rx="18" ry="13" fill="#DBEAFE" opacity="0.8"/>
+                  <path d="M16 10h22l12 12v30a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4z" fill="#93C5FD"/>
+                  <path d="M38 10l12 12H40a2 2 0 0 1-2-2V10z" fill="#3B82F6" opacity="0.65"/>
+                  <rect x="19" y="28" width="22" height="3.5" rx="1.7" fill="#FFFFFF"/>
+                  <rect x="19" y="36" width="22" height="3.5" rx="1.7" fill="#FFFFFF"/>
+                  <rect x="19" y="44" width="14" height="3.5" rx="1.7" fill="#FFFFFF"/>
+                </svg>
+              </div>
+              <h3>Google Docs</h3>
+              <p>Open and edit your Google documents.</p>
+            </button>
+
+            <button type="button" class="tool-card" data-goto-tab="docs" data-focus-id="localDocxText">
+              <span class="tool-card-arrow" aria-hidden="true">&#8599;</span>
+              <div class="tool-card-icon">
+                <svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                  <ellipse cx="40" cy="40" rx="18" ry="13" fill="#EDE9FE" opacity="0.9"/>
+                  <path d="M16 10h22l12 12v30a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4z" fill="#A78BFA"/>
+                  <path d="M38 10l12 12H40a2 2 0 0 1-2-2V10z" fill="#6D28D9" opacity="0.6"/>
+                  <rect x="16" y="29" width="21" height="19" rx="5" fill="#6366F1"/>
+                  <text x="26.5" y="43" text-anchor="middle" fill="#FFF" font-family="Montserrat, sans-serif" font-size="13" font-weight="800">W</text>
+                </svg>
+              </div>
+              <h3>DOCX Editor</h3>
+              <p>Edit Word files in your browser.</p>
+            </button>
+          </div>
         </div>
+      </section>
 
-        <ul id="imgFileList" class="file-list"></ul>
+      <!-- HOW IT WORKS -->
+      <section class="section-band section-lavender">
+        <div class="container">
+          <h2 class="section-title centered">How it works</h2>
+          <div class="steps-grid">
+            <div class="step-item">
+              <svg class="step-art" width="120" height="92" viewBox="0 0 120 92" fill="none" aria-hidden="true">
+                <path d="M22 22l-4-6M16 32l-7-2" stroke="#6D28D9" stroke-width="2" stroke-linecap="round"/>
+                <g transform="rotate(6 68 38)">
+                  <rect x="44" y="16" width="46" height="38" rx="7" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="2"/>
+                  <rect x="49" y="21" width="36" height="28" rx="4" fill="#EDE9FE"/>
+                  <circle cx="72" cy="30" r="4" fill="#FDBA74"/>
+                  <path d="M49 45l11-11 8 8 7-6 10 9v4H49v-4z" fill="#8B5CF6" opacity="0.65"/>
+                </g>
+                <path d="M20 34a7 7 0 0 1 7-7h18l6 7h42a7 7 0 0 1 7 7v35a7 7 0 0 1-7 7H27a7 7 0 0 1-7-7V34z" fill="#A78BFA"/>
+                <rect x="20" y="38" width="80" height="45" rx="7" fill="#8B5CF6" opacity="0.72"/>
+                <circle cx="60" cy="60" r="13" fill="#FFFFFF"/>
+                <path d="M60 66V54m0 0l-4.5 4.5M60 54l4.5 4.5" stroke="#6366F1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <h3>1. Upload images</h3>
+              <p>Choose one or more images from your device.</p>
+            </div>
 
-        <div class="controls-grid">
-          <label class="field">
-            <span>Output Format</span>
-            <select id="imgFormat">
-              <option value="png">PNG</option>
-              <option value="jpg">JPG</option>
-              <option value="webp" selected>WebP</option>
-              <option value="avif">AVIF</option>
-            </select>
-          </label>
+            <div class="step-connector" aria-hidden="true">
+              <svg width="72" height="28" viewBox="0 0 72 28" fill="none">
+                <path d="M4 22C24 2 48 2 66 18" stroke="#A78BFA" stroke-width="2" stroke-dasharray="4 5" stroke-linecap="round"/>
+                <path d="M61 12l6 7-8 1" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
 
-          <label class="field">
-            <span>Quality: <strong id="imgQualityValue">85</strong>%</span>
-            <input type="range" id="imgQuality" min="1" max="100" value="85" />
-          </label>
+            <div class="step-item">
+              <svg class="step-art" width="120" height="92" viewBox="0 0 120 92" fill="none" aria-hidden="true">
+                <rect x="22" y="14" width="76" height="64" rx="14" fill="#FFFFFF" stroke="#E2DEFF" stroke-width="2"/>
+                <line x1="36" y1="32" x2="84" y2="32" stroke="#DDD6FE" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="70" cy="32" r="6" fill="#6366F1"/>
+                <line x1="36" y1="48" x2="84" y2="48" stroke="#DDD6FE" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="48" cy="48" r="6" fill="#7C3AED"/>
+                <line x1="36" y1="64" x2="84" y2="64" stroke="#DDD6FE" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="64" cy="64" r="6" fill="#8B5CF6"/>
+              </svg>
+              <h3>2. Choose settings</h3>
+              <p>Select the output format, quality and other options.</p>
+            </div>
 
-          <label class="field">
-            <span>Max Width (px)</span>
-            <input type="number" id="imgWidth" min="1" max="10000" placeholder="Auto" />
-          </label>
+            <div class="step-connector" aria-hidden="true">
+              <svg width="72" height="28" viewBox="0 0 72 28" fill="none">
+                <path d="M4 22C24 2 48 2 66 18" stroke="#A78BFA" stroke-width="2" stroke-dasharray="4 5" stroke-linecap="round"/>
+                <path d="M61 12l6 7-8 1" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
 
-          <label class="field">
-            <span>Max Height (px)</span>
-            <input type="number" id="imgHeight" min="1" max="10000" placeholder="Auto" />
-          </label>
-
-          <label class="field">
-            <span>Resize Fit</span>
-            <select id="imgFit">
-              <option value="inside" selected>Inside (preserve ratio)</option>
-              <option value="cover">Cover (crop)</option>
-              <option value="contain">Contain</option>
-              <option value="fill">Fill (stretch)</option>
-            </select>
-          </label>
+            <div class="step-item">
+              <svg class="step-art" width="120" height="92" viewBox="0 0 120 92" fill="none" aria-hidden="true">
+                <rect x="24" y="54" width="72" height="28" rx="8" fill="#6366F1"/>
+                <rect x="30" y="58" width="60" height="14" rx="4" fill="#A78BFA" opacity="0.5"/>
+                <rect x="38" y="18" width="44" height="46" rx="9" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="2"/>
+                <path d="M60 32v16m0 0l-6-6m6 6l6-6" stroke="#6366F1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="88" cy="28" r="12" fill="#22C55E"/>
+                <path d="M83 28l3.5 3.5L93 25" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <h3>3. Convert &amp; download</h3>
+              <p>Get your converted images instantly.</p>
+            </div>
+          </div>
         </div>
+      </section>
 
-        <div class="actions-row">
-          <button type="button" id="imgConvertBtn" class="btn btn-primary" disabled>Convert Images</button>
-          <button type="button" id="imgClearBtn" class="btn btn-outline">Clear</button>
+      <!-- FAQ -->
+      <section class="section-band section-white">
+        <div class="container faq-layout">
+          <div class="faq-intro">
+            <h2>Frequently<br />asked<br />questions</h2>
+            <svg class="faq-art" width="132" height="96" viewBox="0 0 140 100" fill="none" aria-hidden="true">
+              <path d="M108 18l5-8M118 24l9-3M112 12l1-7" stroke="#6D28D9" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M52 44h52a10 10 0 0 1 10 10v22a10 10 0 0 1-10 10H88l-10 10-4-10H52a10 10 0 0 1-10-10V54a10 10 0 0 1 10-10z" fill="#DDD6FE"/>
+              <path d="M24 22h54a10 10 0 0 1 10 10v22a10 10 0 0 1-10 10H48L36 76l-2-12H24a10 10 0 0 1-10-10V32a10 10 0 0 1 10-10z" fill="#A78BFA"/>
+              <circle cx="38" cy="43" r="4" fill="#FFFFFF"/>
+              <circle cx="51" cy="43" r="4" fill="#FFFFFF"/>
+              <circle cx="64" cy="43" r="4" fill="#FFFFFF"/>
+            </svg>
+          </div>
+
+          <div class="faq-list">
+            <div class="faq-item open">
+              <button type="button" class="faq-question" aria-expanded="true">
+                <span>Which image formats can I upload?</span>
+                <span class="faq-icon" aria-hidden="true">&minus;</span>
+              </button>
+              <div class="faq-answer">
+                <p>JPG, PNG, WebP, AVIF, GIF and TIFF. You can convert them into PNG, JPG, WebP, or AVIF.</p>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" class="faq-question" aria-expanded="false">
+                <span>Can I convert multiple images at once?</span>
+                <span class="faq-icon" aria-hidden="true">+</span>
+              </button>
+              <div class="faq-answer">
+                <p>Yes! Upload up to 10 images (10 MB each) in one batch and download them individually or as a single ZIP archive.</p>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" class="faq-question" aria-expanded="false">
+                <span>How do I resize an image?</span>
+                <span class="faq-icon" aria-hidden="true">+</span>
+              </button>
+              <div class="faq-answer">
+                <p>Click <strong>Advanced options</strong> inside the converter card to set a max width, max height, and resize fit mode while preserving aspect ratio.</p>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" class="faq-question" aria-expanded="false">
+                <span>When are my files deleted?</span>
+                <span class="faq-icon" aria-hidden="true">+</span>
+              </button>
+              <div class="faq-answer">
+                <p>Uploaded and converted files are automatically removed shortly after download, or after 30 minutes of inactivity. Nothing is stored permanently.</p>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-
-      <div id="imgResults" class="card hidden">
-        <h3>Converted Files</h3>
-        <div id="imgResultsList" class="results-list"></div>
-      </div>
+      </section>
     </section>
 
-    <!-- MODULE B: PDF EDITOR -->
+    <!-- ================= MODULE B: PDF EDITOR ================= -->
     <section id="tab-pdf" class="tab-panel">
-      <div class="panel-header">
-        <div>
-          <span class="module-kicker">PDF Workspace</span>
-          <h2>PDF Editor &amp; Live Preview</h2>
-          <p>Merge, split, extract, delete, rotate, rearrange, annotate, replace text, and compress PDFs with instant preview.</p>
-        </div>
-      </div>
-
-      <div class="tool-pills" role="tablist" aria-label="PDF operations">
-        <button type="button" class="pill active" data-pdf-tool="merge">Merge</button>
-        <button type="button" class="pill" data-pdf-tool="split">Split</button>
-        <button type="button" class="pill" data-pdf-tool="extract">Extract Pages</button>
-        <button type="button" class="pill" data-pdf-tool="delete-pages">Delete Pages</button>
-        <button type="button" class="pill" data-pdf-tool="rotate">Rotate</button>
-        <button type="button" class="pill" data-pdf-tool="rearrange">Rearrange</button>
-        <button type="button" class="pill" data-pdf-tool="add-text">Add Text</button>
-        <button type="button" class="pill" data-pdf-tool="add-image">Add Image</button>
-        <button type="button" class="pill" data-pdf-tool="compress">Compress</button>
-      </div>
-
-      <div class="pdf-layout">
-        <div class="card">
-          <h3 id="pdfToolTitle">Merge PDFs</h3>
-          <p id="pdfToolDesc" class="muted">Select 2 or more PDF files to combine them in order.</p>
-
-          <form id="pdfForm">
-            <label class="field">
-              <span id="pdfFileLabel">PDF Files</span>
-              <input type="file" id="pdfInput" accept=".pdf,application/pdf" multiple required />
-            </label>
-
-            <div id="pdfWorkingBanner" class="working-banner hidden">
-              <span id="pdfWorkingText"></span>
-              <button type="button" id="pdfRevertBtn" class="btn btn-outline btn-sm">Use Original</button>
-            </div>
-
-            <div id="pdfExtraFields" class="controls-grid"></div>
-
-            <div class="actions-row">
-              <button type="submit" id="pdfSubmitBtn" class="btn btn-primary">Apply Change</button>
-              <button type="button" id="pdfClearBtn" class="btn btn-outline">Reset</button>
-            </div>
-          </form>
-
-          <div id="pdfResult" class="result-box hidden"></div>
-        </div>
-
-        <div class="card preview-card">
-          <div class="preview-header">
-            <h3>Live PDF Preview</h3>
-            <div class="preview-controls">
-              <button type="button" id="pdfExtractTextBtn" class="btn btn-outline btn-sm" disabled>Extract Text to Editor</button>
-              <button type="button" id="pdfPrevPage" class="btn btn-outline btn-sm" disabled>Prev</button>
-              <span id="pdfPageInfo" class="muted">No file</span>
-              <button type="button" id="pdfNextPage" class="btn btn-outline btn-sm" disabled>Next</button>
-            </div>
+      <div class="hero-band hero-band-compact">
+        <div class="container">
+          <div class="hero-heading">
+            <h2>PDF Editor &amp; Live Preview</h2>
+            <p>Merge, split, extract, rotate, annotate, replace text and compress PDFs with instant preview.</p>
           </div>
-          <p id="pdfPreviewHint" class="preview-hint hidden">Click anywhere on the page below to position your text or image.</p>
-          <div class="preview-stage">
-            <div id="pdfCanvasWrap" class="pdf-canvas-wrap hidden">
-              <canvas id="pdfCanvas"></canvas>
-              <div id="pdfOverlay" class="pdf-overlay"></div>
+
+          <div class="tool-pills" role="tablist" aria-label="PDF operations">
+            <button type="button" class="pill active" data-pdf-tool="merge">Merge</button>
+            <button type="button" class="pill" data-pdf-tool="split">Split</button>
+            <button type="button" class="pill" data-pdf-tool="extract">Extract Pages</button>
+            <button type="button" class="pill" data-pdf-tool="delete-pages">Delete Pages</button>
+            <button type="button" class="pill" data-pdf-tool="rotate">Rotate</button>
+            <button type="button" class="pill" data-pdf-tool="rearrange">Rearrange</button>
+            <button type="button" class="pill" data-pdf-tool="add-text">Add Text</button>
+            <button type="button" class="pill" data-pdf-tool="add-image">Add Image</button>
+            <button type="button" class="pill" data-pdf-tool="compress">Compress</button>
+          </div>
+
+          <div class="pdf-layout">
+            <div class="card">
+              <h3 id="pdfToolTitle">Merge PDFs</h3>
+              <p id="pdfToolDesc" class="muted">Select 2 or more PDF files to combine them in order.</p>
+
+              <form id="pdfForm">
+                <label class="field">
+                  <span id="pdfFileLabel">PDF Files</span>
+                  <input type="file" id="pdfInput" accept=".pdf,application/pdf" multiple required />
+                </label>
+
+                <div id="pdfWorkingBanner" class="working-banner hidden">
+                  <span id="pdfWorkingText"></span>
+                  <button type="button" id="pdfRevertBtn" class="btn btn-outline btn-sm">Use Original</button>
+                </div>
+
+                <div id="pdfExtraFields" class="controls-grid"></div>
+
+                <div class="actions-row">
+                  <button type="submit" id="pdfSubmitBtn" class="btn btn-primary">Apply Change</button>
+                  <button type="button" id="pdfClearBtn" class="btn btn-outline">Reset</button>
+                </div>
+              </form>
+
+              <div id="pdfResult" class="result-box hidden"></div>
             </div>
-            <p id="pdfPreviewPlaceholder" class="muted">Select a PDF file to preview its pages live here.</p>
+
+            <div class="card preview-card">
+              <div class="preview-header">
+                <h3>Live PDF Preview</h3>
+                <div class="preview-controls">
+                  <button type="button" id="pdfExtractTextBtn" class="btn btn-outline btn-sm" disabled>Extract Text to Editor</button>
+                  <button type="button" id="pdfPrevPage" class="btn btn-outline btn-sm" disabled>Prev</button>
+                  <span id="pdfPageInfo" class="muted">No file</span>
+                  <button type="button" id="pdfNextPage" class="btn btn-outline btn-sm" disabled>Next</button>
+                </div>
+              </div>
+              <p id="pdfPreviewHint" class="preview-hint hidden">Click anywhere on the page below to position your text or image.</p>
+              <div class="preview-stage">
+                <div id="pdfCanvasWrap" class="pdf-canvas-wrap hidden">
+                  <canvas id="pdfCanvas"></canvas>
+                  <div id="pdfOverlay" class="pdf-overlay"></div>
+                </div>
+                <p id="pdfPreviewPlaceholder" class="muted">Select a PDF file to preview its pages live here.</p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- MODULE C: GOOGLE DOCS -->
+    <!-- ================= MODULE C: GOOGLE DOCS ================= -->
     <section id="tab-docs" class="tab-panel">
-      <div class="panel-header">
-        <div>
-          <span class="module-kicker">Cloud &amp; DOCX</span>
-          <h2>Google Docs &amp; DOCX Tools</h2>
-          <p>Connect your Google account to view, edit, import/export DOCX, and export PDFs—or create a DOCX locally without signing in.</p>
-        </div>
-      </div>
-
-      <div id="docsAuthBanner" class="card info-card">
-        <h3>Connect Google Drive &amp; Docs</h3>
-        <p id="docsAuthMessage" class="muted">Sign in with Google to browse and edit your Google Docs.</p>
-        <div class="actions-row">
-          <a href="/api/auth/google" id="docsSignInBtn" class="btn btn-primary">Sign in with Google</a>
-        </div>
-      </div>
-
-      <div id="docsWorkspace" class="docs-layout hidden">
-        <div class="card">
-          <div class="preview-header">
-            <h3>Your Google Docs</h3>
-            <button type="button" id="docsRefreshBtn" class="btn btn-outline btn-sm">Refresh</button>
+      <div class="hero-band hero-band-compact">
+        <div class="container">
+          <div class="hero-heading">
+            <h2>Google Docs &amp; DOCX Tools</h2>
+            <p>Connect Google Drive to edit Docs, import/export DOCX, or create documents locally without signing in.</p>
           </div>
-          <ul id="docsList" class="docs-list"></ul>
 
-          <div class="divider"></div>
-          <h4>Import DOCX to Google Docs</h4>
-          <form id="docxImportForm" class="inline-form">
-            <input type="file" id="docxImportInput" accept=".docx" required />
-            <button type="submit" class="btn btn-primary btn-sm">Import</button>
-          </form>
-        </div>
-
-        <div class="card">
-          <div class="preview-header">
-            <h3 id="activeDocTitle">Select a document</h3>
-            <div class="actions-compact">
-              <button type="button" id="docSaveBtn" class="btn btn-primary btn-sm" disabled>Save</button>
-              <button type="button" id="docExportPdfBtn" class="btn btn-outline btn-sm" disabled>Export PDF</button>
-              <button type="button" id="docExportDocxBtn" class="btn btn-outline btn-sm" disabled>Export DOCX</button>
+          <div id="docsAuthBanner" class="card info-card">
+            <h3>Connect Google Drive &amp; Docs</h3>
+            <p id="docsAuthMessage" class="muted">Sign in with Google to browse and edit your Google Docs.</p>
+            <div class="actions-row">
+              <a href="/api/auth/google" id="docsSignInBtn" class="btn btn-primary">Sign in with Google</a>
             </div>
           </div>
-          <textarea id="docEditor" class="doc-editor" placeholder="Choose a Google Doc from the list to view and edit its text..." disabled></textarea>
-          <div id="docsResult" class="result-box hidden"></div>
-        </div>
-      </div>
 
-      <div class="card local-docx-card">
-        <h3>Quick Document Editor (DOCX / PDF)</h3>
-        <p class="muted">Edit extracted PDF text or write from scratch, then export as <code>.docx</code> or <code>.pdf</code> without signing in.</p>
-        <form id="localDocxForm">
-          <label class="field">
-            <span>Document Title</span>
-            <input type="text" id="localDocxTitle" placeholder="My Notes" required />
-          </label>
-          <label class="field">
-            <span>Document Content</span>
-            <textarea id="localDocxText" rows="8" placeholder="Write or paste your document content here..."></textarea>
-          </label>
-          <div class="actions-row">
-            <button type="submit" class="btn btn-primary">Download DOCX</button>
-            <button type="button" id="localPdfBtn" class="btn btn-outline">Download PDF</button>
+          <div id="docsWorkspace" class="docs-layout hidden">
+            <div class="card">
+              <div class="preview-header">
+                <h3>Your Google Docs</h3>
+                <button type="button" id="docsRefreshBtn" class="btn btn-outline btn-sm">Refresh</button>
+              </div>
+              <ul id="docsList" class="docs-list"></ul>
+
+              <div class="divider"></div>
+              <h4>Import DOCX to Google Docs</h4>
+              <form id="docxImportForm" class="inline-form">
+                <input type="file" id="docxImportInput" accept=".docx" required />
+                <button type="submit" class="btn btn-primary btn-sm">Import</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="preview-header">
+                <h3 id="activeDocTitle">Select a document</h3>
+                <div class="actions-compact">
+                  <button type="button" id="docSaveBtn" class="btn btn-primary btn-sm" disabled>Save</button>
+                  <button type="button" id="docExportPdfBtn" class="btn btn-outline btn-sm" disabled>Export PDF</button>
+                  <button type="button" id="docExportDocxBtn" class="btn btn-outline btn-sm" disabled>Export DOCX</button>
+                </div>
+              </div>
+              <textarea id="docEditor" class="doc-editor" placeholder="Choose a Google Doc from the list to view and edit its text..." disabled></textarea>
+              <div id="docsResult" class="result-box hidden"></div>
+            </div>
           </div>
-        </form>
-        <div id="localDocxResult" class="result-box hidden"></div>
+
+          <div class="card local-docx-card">
+            <h3>Quick Document Editor (DOCX / PDF)</h3>
+            <p class="muted">Edit extracted PDF text or write from scratch, then export as <code>.docx</code> or <code>.pdf</code> without signing in.</p>
+            <form id="localDocxForm">
+              <label class="field">
+                <span>Document Title</span>
+                <input type="text" id="localDocxTitle" placeholder="My Notes" required />
+              </label>
+              <label class="field">
+                <span>Document Content</span>
+                <textarea id="localDocxText" rows="8" placeholder="Write or paste your document content here..."></textarea>
+              </label>
+              <div class="actions-row">
+                <button type="submit" class="btn btn-primary">Download DOCX</button>
+                <button type="button" id="localPdfBtn" class="btn btn-outline">Download PDF</button>
+              </div>
+            </form>
+            <div id="localDocxResult" class="result-box hidden"></div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
+  <!-- DARK FOOTER -->
   <footer class="app-footer">
-    <p>Temporary files are automatically removed after download or 30 minutes of inactivity. No permanent document storage.</p>
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-logo-wrap">
+          <img src="/assets/fileviko-logo.png" alt="Fileviko" class="footer-logo" />
+        </span>
+        <span class="footer-divider" aria-hidden="true">|</span>
+        <span class="footer-copy">&copy; 2026 Fileviko. All rights reserved.</span>
+      </div>
+      <div class="footer-links">
+        <a href="#privacy" data-toast-info="Files are processed temporarily and deleted automatically after download or 30 minutes.">Privacy Policy</a>
+        <a href="#terms" data-toast-info="Free personal and team use. No permanent document storage.">Terms</a>
+        <a href="#contact" data-toast-info="Need help? Reach out to your Fileviko workspace administrator.">Contact</a>
+      </div>
+    </div>
   </footer>
 </body>
 </html>
