@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Document &amp; Image Tools</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+  <script src="/js/app.js" defer></script>
+  <script src="/js/image-converter.js" defer></script>
+  <script src="/js/pdf-editor.js" defer></script>
+  <script src="/js/google-docs.js" defer></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">D</span>
+        <div>
+          <h1>Document &amp; Image Tools</h1>
+          <p class="brand-sub">Free, private, temporary file processing</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Tools navigation">
+        <button type="button" class="nav-tab active" data-tab="images">Image Converter</button>
+        <button type="button" class="nav-tab" data-tab="pdf">PDF Editor</button>
+        <button type="button" class="nav-tab" data-tab="docs">Google Docs</button>
+      </nav>
+
+      <div class="header-actions">
+        <span id="guestBadge" class="guest-badge" title="Free guest image conversions remaining">3/3 free</span>
+        <button type="button" id="themeToggle" class="icon-btn" title="Toggle light/dark theme" aria-label="Toggle theme">🌙</button>
+        <div id="authArea" class="auth-area">
+          <a href="/api/auth/google" id="signInBtn" class="btn btn-primary btn-sm">Sign in with Google</a>
+          <div id="userMenu" class="user-menu hidden">
+            <img id="userAvatar" class="user-avatar" alt="User avatar" />
+            <span id="userName" class="user-name"></span>
+            <button type="button" id="logoutBtn" class="btn btn-outline btn-sm">Sign out</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="toastBanner" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- MODULE A: IMAGE CONVERTER -->
+    <section id="tab-images" class="tab-panel active">
+      <div class="panel-header">
+        <div>
+          <h2>Image Format Converter</h2>
+          <p>Convert, compress, and resize JPG, PNG, WebP, and AVIF images. Files are deleted automatically after download.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div id="imgDropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload images">
+          <input type="file" id="imgInput" accept=".jpg,.jpeg,.png,.webp,.avif,.gif,.tiff,.tif" multiple hidden />
+          <div class="dropzone-icon" aria-hidden="true">🖼️</div>
+          <p class="dropzone-title">Drop images here or click to browse</p>
+          <p class="dropzone-hint">Up to 10 images &bull; Max 10 MB each &bull; JPG, PNG, WebP, AVIF, GIF, TIFF</p>
+        </div>
+
+        <ul id="imgFileList" class="file-list"></ul>
+
+        <div class="controls-grid">
+          <label class="field">
+            <span>Output Format</span>
+            <select id="imgFormat">
+              <option value="png">PNG</option>
+              <option value="jpg">JPG</option>
+              <option value="webp" selected>WebP</option>
+              <option value="avif">AVIF</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Quality: <strong id="imgQualityValue">85</strong>%</span>
+            <input type="range" id="imgQuality" min="1" max="100" value="85" />
+          </label>
+
+          <label class="field">
+            <span>Max Width (px)</span>
+            <input type="number" id="imgWidth" min="1" max="10000" placeholder="Auto" />
+          </label>
+
+          <label class="field">
+            <span>Max Height (px)</span>
+            <input type="number" id="imgHeight" min="1" max="10000" placeholder="Auto" />
+          </label>
+
+          <label class="field">
+            <span>Resize Fit</span>
+            <select id="imgFit">
+              <option value="inside" selected>Inside (preserve ratio)</option>
+              <option value="cover">Cover (crop)</option>
+              <option value="contain">Contain</option>
+              <option value="fill">Fill (stretch)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="actions-row">
+          <button type="button" id="imgConvertBtn" class="btn btn-primary" disabled>Convert Images</button>
+          <button type="button" id="imgClearBtn" class="btn btn-outline">Clear</button>
+        </div>
+      </div>
+
+      <div id="imgResults" class="card hidden">
+        <h3>Converted Files</h3>
+        <div id="imgResultsList" class="results-list"></div>
+      </div>
+    </section>
+
+    <!-- MODULE B: PDF EDITOR -->
+    <section id="tab-pdf" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>PDF Editor &amp; Preview</h2>
+          <p>Merge, split, extract, delete, rotate, rearrange, annotate, and compress PDF documents directly in your browser session.</p>
+        </div>
+      </div>
+
+      <div class="tool-pills" role="tablist" aria-label="PDF operations">
+        <button type="button" class="pill active" data-pdf-tool="merge">Merge</button>
+        <button type="button" class="pill" data-pdf-tool="split">Split</button>
+        <button type="button" class="pill" data-pdf-tool="extract">Extract Pages</button>
+        <button type="button" class="pill" data-pdf-tool="delete-pages">Delete Pages</button>
+        <button type="button" class="pill" data-pdf-tool="rotate">Rotate</button>
+        <button type="button" class="pill" data-pdf-tool="rearrange">Rearrange</button>
+        <button type="button" class="pill" data-pdf-tool="add-text">Add Text</button>
+        <button type="button" class="pill" data-pdf-tool="add-image">Add Image</button>
+        <button type="button" class="pill" data-pdf-tool="compress">Compress</button>
+      </div>
+
+      <div class="pdf-layout">
+        <div class="card">
+          <h3 id="pdfToolTitle">Merge PDFs</h3>
+          <p id="pdfToolDesc" class="muted">Select 2 or more PDF files to combine them in order.</p>
+
+          <form id="pdfForm">
+            <label class="field">
+              <span id="pdfFileLabel">PDF Files</span>
+              <input type="file" id="pdfInput" accept=".pdf,application/pdf" multiple required />
+            </label>
+
+            <div id="pdfExtraFields" class="controls-grid"></div>
+
+            <div class="actions-row">
+              <button type="submit" id="pdfSubmitBtn" class="btn btn-primary">Process PDF</button>
+              <button type="button" id="pdfClearBtn" class="btn btn-outline">Reset</button>
+            </div>
+          </form>
+
+          <div id="pdfResult" class="result-box hidden"></div>
+        </div>
+
+        <div class="card preview-card">
+          <div class="preview-header">
+            <h3>PDF Preview</h3>
+            <div class="preview-controls">
+              <button type="button" id="pdfPrevPage" class="btn btn-outline btn-sm" disabled>Prev</button>
+              <span id="pdfPageInfo" class="muted">No file</span>
+              <button type="button" id="pdfNextPage" class="btn btn-outline btn-sm" disabled>Next</button>
+            </div>
+          </div>
+          <div class="preview-stage">
+            <canvas id="pdfCanvas"></canvas>
+            <p id="pdfPreviewPlaceholder" class="muted">Select a PDF file to preview its pages here.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE C: GOOGLE DOCS -->
+    <section id="tab-docs" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Google Docs &amp; DOCX Tools</h2>
+          <p>Connect your Google account to view, edit, import/export DOCX, and export PDFs—or create a DOCX locally without signing in.</p>
+        </div>
+      </div>
+
+      <div id="docsAuthBanner" class="card info-card">
+        <h3>Connect Google Drive &amp; Docs</h3>
+        <p id="docsAuthMessage" class="muted">Sign in with Google to browse and edit your Google Docs.</p>
+        <div class="actions-row">
+          <a href="/api/auth/google" id="docsSignInBtn" class="btn btn-primary">Sign in with Google</a>
+        </div>
+      </div>
+
+      <div id="docsWorkspace" class="docs-layout hidden">
+        <div class="card">
+          <div class="preview-header">
+            <h3>Your Google Docs</h3>
+            <button type="button" id="docsRefreshBtn" class="btn btn-outline btn-sm">Refresh</button>
+          </div>
+          <ul id="docsList" class="docs-list"></ul>
+
+          <div class="divider"></div>
+          <h4>Import DOCX to Google Docs</h4>
+          <form id="docxImportForm" class="inline-form">
+            <input type="file" id="docxImportInput" accept=".docx" required />
+            <button type="submit" class="btn btn-primary btn-sm">Import</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="preview-header">
+            <h3 id="activeDocTitle">Select a document</h3>
+            <div class="actions-compact">
+              <button type="button" id="docSaveBtn" class="btn btn-primary btn-sm" disabled>Save</button>
+              <button type="button" id="docExportPdfBtn" class="btn btn-outline btn-sm" disabled>Export PDF</button>
+              <button type="button" id="docExportDocxBtn" class="btn btn-outline btn-sm" disabled>Export DOCX</button>
+            </div>
+          </div>
+          <textarea id="docEditor" class="doc-editor" placeholder="Choose a Google Doc from the list to view and edit its text..." disabled></textarea>
+          <div id="docsResult" class="result-box hidden"></div>
+        </div>
+      </div>
+
+      <div class="card local-docx-card">
+        <h3>Quick Local DOCX Generator</h3>
+        <p class="muted">Create and download a <code>.docx</code> file directly without signing in to Google.</p>
+        <form id="localDocxForm">
+          <label class="field">
+            <span>Document Title</span>
+            <input type="text" id="localDocxTitle" placeholder="My Notes" required />
+          </label>
+          <label class="field">
+            <span>Document Content</span>
+            <textarea id="localDocxText" rows="5" placeholder="Write your document content here..."></textarea>
+          </label>
+          <div class="actions-row">
+            <button type="submit" class="btn btn-primary">Download DOCX</button>
+          </div>
+        </form>
+        <div id="localDocxResult" class="result-box hidden"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>Temporary files are automatically removed after download or 30 minutes of inactivity. No permanent document storage.</p>
+  </footer>
+</body>
+</html>

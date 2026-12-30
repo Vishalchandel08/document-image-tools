@@ -1,0 +1,184 @@
+================================================================================
+DOCUMENT & IMAGE TOOLS - PROJECT FLOW & HOW IT WORKS
+================================================================================
+
+1. OVERVIEW
+--------------------------------------------------------------------------------
+Document & Image Tools is a free, open-source Node.js + Express web app for:
+  - Converting, compressing, and resizing images (Sharp)
+  - Editing and previewing PDFs (pdf-lib + PDF.js)
+  - Working with Google Docs & DOCX files (Google Docs/Drive APIs, Mammoth, docx)
+
+No database or permanent file storage is used. Every uploaded and processed
+file lives inside a temporary UUID folder under temp/ and is automatically
+deleted after download or inactivity.
+
+
+2. FOLDER STRUCTURE & RESPONSIBILITIES
+--------------------------------------------------------------------------------
+  server.js                   App entry point (security, sessions, routes, cleanup)
+  public/                     Static frontend served to the browser
+    index.html                Main UI shell with 3 module tabs
+    css/style.css             Light/dark theme & component styling
+    css/responsive.css        Mobile/tablet layout adjustments
+    js/app.js                 Shared state, auth status, tabs, theme, toasts
+    js/image-converter.js     Drag-and-drop image upload & conversion UI
+    js/pdf-editor.js          PDF tool forms + in-browser PDF.js preview
+    js/google-docs.js         Google Docs list/editor + local DOCX generator
+  src/
+    config/google.js          Google OAuth 2.0 client & scopes
+    middleware/
+      auth.js                 Auth check & 3-free-conversion guest limit
+      rate-limit.js           Express rate limits for API, uploads, and auth
+      upload.js               Multer disk storage, file size/count/type filters
+    routes/                   URL endpoints mapped to controllers
+      auth.routes.js          /api/auth/*
+      image.routes.js         /api/images/*
+      pdf.routes.js           /api/pdf/*
+      docs.routes.js          /api/docs/*
+    controllers/              Validate requests, call services, register downloads
+    services/                 Actual file processing & external API logic
+      image.service.js        Sharp conversion, resizing, compression, ZIP bundle
+      pdf.service.js          pdf-lib merge, split, extract, delete, rotate, etc.
+      google.service.js       Google Docs/Drive API + Mammoth/docx handling
+      cleanup.service.js      Startup purge & periodic cleanup scheduler
+    utils/
+      file-validation.js      Extension, MIME, magic-byte & page-range validation
+      session-manager.js      Temp session folders, file registry & deletion
+  temp/                       Temporary per-request directories (auto-cleaned)
+  .env                        Local secrets & config (ignored by Git)
+  .env.example                Template of all supported environment variables
+
+
+3. SERVER STARTUP FLOW (server.js)
+--------------------------------------------------------------------------------
+  1. Loads environment variables from .env (dotenv).
+  2. Configures Helmet security headers (including CSP allowing PDF.js CDN).
+  3. Parses JSON, URL-encoded bodies, cookies, and sets up HttpOnly sessions.
+  4. Applies global API rate limiting on /api/*.
+  5. Registers routes: /health, /api/auth, /api/images, /api/pdf, /api/docs.
+  6. Serves static frontend files from public/ (SPA fallback to index.html).
+  7. Calls startCleanupScheduler():
+       - Purges any leftover files in temp/ from a previous run.
+       - Schedules cleanupExpiredSessions() every 5 minutes (configurable).
+  8. Starts listening on PORT (default 3000).
+
+
+4. GENERAL FILE PROCESSING FLOW
+--------------------------------------------------------------------------------
+  Browser (public/js/*)
+        |
+        v  (multipart/form-data POST)
+  Express Route (src/routes/*)
+        |
+        v
+  Middleware:
+    - rate-limit.js  -> blocks abusive traffic
+    - auth.js        -> enforces guest limit (images) or login (Google Docs)
+    - upload.js      -> creates temp/<sessionId>/ & saves random UUID filenames
+        |
+        v
+  Controller (src/controllers/*)
+    - Validates real file headers (magic bytes) via file-validation.js
+    - Calls the matching service to process the file(s)
+        |
+        v
+  Service (src/services/*)
+    - Writes output file(s) into temp/<sessionId>/
+        |
+        v
+  Controller registers output with session-manager.js
+    - Generates a random download fileId (never exposes server paths)
+    - Returns JSON: { ok: true, fileId, downloadUrl, outputSize, ... }
+        |
+        v
+  User clicks Download -> GET /api/<module>/download/<fileId>
+        |
+        v
+  Server streams file with res.download()
+    - Schedules session directory deletion after grace period (default 30s)
+
+
+5. MODULE-BY-MODULE FLOW
+--------------------------------------------------------------------------------
+
+A) IMAGE CONVERTER (/api/images/convert)
+   1. User drops/selects up to 10 images (max 10 MB each).
+   2. Chooses output format (PNG, JPG, WebP, AVIF), quality (1-100), and
+      optional max width/height + fit mode.
+   3. Backend checks guest usage limit (first 3 conversions free for guests).
+   4. Validates magic bytes (JPEG/PNG/GIF/WebP/TIFF/AVIF headers).
+   5. Sharp auto-rotates, resizes, flattens alpha for JPG, and compresses.
+   6. If more than 1 image was uploaded, archiver bundles all outputs into a
+      single ZIP file (supports both archiver v8 ZipArchive and v7 factory).
+   7. Increments guest conversion count (session + frontend localStorage).
+   8. Frontend shows per-file download links + size savings + ZIP button.
+
+B) PDF EDITOR (/api/pdf/*)
+   - Preview: Selecting a PDF loads it directly in the browser with PDF.js and
+     renders pages onto a <canvas> (no upload needed just to preview).
+   - Supported backend operations using pdf-lib:
+       POST /merge         Combine 2+ PDFs in order
+       POST /split         Split into single-page PDFs (ZIP if > 1 page)
+       POST /extract       Keep only specified pages (e.g., 1,3-5)
+       POST /delete-pages  Remove specified pages and keep the rest
+       POST /rotate        Rotate all or selected pages by 90/180/270 degrees
+       POST /rearrange     Reorder pages using an explicit list (e.g., 3,1,2)
+       POST /add-text      Overlay text on a chosen page (X, Y, size, color)
+       POST /add-image     Convert image to PNG with Sharp & embed on a page
+       POST /compress      Rebuild PDF with object streams & clean metadata
+   - Each returns a downloadUrl under /api/pdf/download/<fileId>.
+
+C) GOOGLE DOCS & DOCX (/api/docs/*)
+   - Works WITHOUT login:
+       POST /generate-docx  Creates a .docx file from title + text via docx lib.
+   - Requires Google OAuth sign-in:
+       GET  /api/docs                    Lists accessible Google Docs from Drive
+       GET  /api/docs/:documentId        Reads doc title & extracted plain text
+       PUT  /api/docs/:documentId        Saves updated text via Docs batchUpdate
+       POST /api/docs/:documentId/export Exports Doc as PDF or DOCX
+       POST /api/docs/import-docx        Extracts text with Mammoth & creates
+                                         a new Google Doc in Drive
+
+D) AUTHENTICATION & GUEST LIMIT (/api/auth/*)
+   - GET  /api/auth/status           Returns login state, user info, googleConfigured
+                                     flag, and guest conversion counts.
+   - GET  /api/auth/google           Redirects to Google OAuth consent screen.
+   - GET  /api/auth/google/callback  Exchanges code for tokens, fetches profile,
+                                     stores both in server session (HttpOnly cookie).
+   - POST /api/auth/logout           Destroys session & clears cookie.
+   - Guests get 3 free image conversions (tracked on server session and mirrored
+     in browser localStorage). After 3, signing in with Google is required.
+
+
+6. TEMPORARY FILE CLEANUP RULES
+--------------------------------------------------------------------------------
+  - Successful download   : Deleted after DOWNLOAD_GRACE_PERIOD_MS (default 30s)
+  - Abandoned upload      : Deleted after TEMP_SESSION_TTL_MINUTES (default 30m)
+  - Scheduled sweep       : Runs every CLEANUP_INTERVAL_MINUTES (default 5m)
+  - Server restart        : Entire temp/ folder (except .gitkeep) is purged
+  - Upload/process error  : Session directory is deleted immediately in catch/error
+
+
+7. SECURITY LAYERS
+--------------------------------------------------------------------------------
+  - Helmet headers + Content Security Policy (CSP)
+  - Rate limiting (general API, uploads, auth routes)
+  - Strict extension, MIME type, AND magic-byte file verification
+  - Random UUID filenames & strict regex checks on sessionId / fileId
+  - path.resolve() containment checks to prevent directory traversal
+  - No server filesystem paths returned in API responses
+  - Secrets stored in .env (excluded from Git via .gitignore)
+  - HttpOnly, SameSite=Lax cookies (Secure + trust proxy in production)
+
+
+8. QUICK COMMANDS
+--------------------------------------------------------------------------------
+  Install dependencies : npm.cmd install      (or: npm install)
+  Start server         : npm.cmd start        (runs: node server.js)
+  App URL              : http://localhost:3000
+  Health check         : http://localhost:3000/health
+
+  Note: On Windows PowerShell inside OneDrive, prefer "npm.cmd start" over
+  "npm.cmd run dev" so OneDrive file sync doesn't trigger repeated restarts.
+================================================================================
