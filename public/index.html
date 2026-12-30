@@ -147,10 +147,15 @@
               <input type="file" id="pdfInput" accept=".pdf,application/pdf" multiple required />
             </label>
 
+            <div id="pdfWorkingBanner" class="working-banner hidden">
+              <span id="pdfWorkingText"></span>
+              <button type="button" id="pdfRevertBtn" class="btn btn-outline btn-sm">Use Original</button>
+            </div>
+
             <div id="pdfExtraFields" class="controls-grid"></div>
 
             <div class="actions-row">
-              <button type="submit" id="pdfSubmitBtn" class="btn btn-primary">Process PDF</button>
+              <button type="submit" id="pdfSubmitBtn" class="btn btn-primary">Apply Change</button>
               <button type="button" id="pdfClearBtn" class="btn btn-outline">Reset</button>
             </div>
           </form>
@@ -160,16 +165,20 @@
 
         <div class="card preview-card">
           <div class="preview-header">
-            <h3>PDF Preview</h3>
+            <h3>Live PDF Preview</h3>
             <div class="preview-controls">
               <button type="button" id="pdfPrevPage" class="btn btn-outline btn-sm" disabled>Prev</button>
               <span id="pdfPageInfo" class="muted">No file</span>
               <button type="button" id="pdfNextPage" class="btn btn-outline btn-sm" disabled>Next</button>
             </div>
           </div>
+          <p id="pdfPreviewHint" class="preview-hint hidden">Click anywhere on the page below to position your text or image.</p>
           <div class="preview-stage">
-            <canvas id="pdfCanvas"></canvas>
-            <p id="pdfPreviewPlaceholder" class="muted">Select a PDF file to preview its pages here.</p>
+            <div id="pdfCanvasWrap" class="pdf-canvas-wrap hidden">
+              <canvas id="pdfCanvas"></canvas>
+              <div id="pdfOverlay" class="pdf-overlay"></div>
+            </div>
+            <p id="pdfPreviewPlaceholder" class="muted">Select a PDF file to preview its pages live here.</p>
           </div>
         </div>
       </div>

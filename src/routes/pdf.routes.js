@@ -30,6 +30,7 @@ router.post(
 );
 router.post('/compress', uploadLimiter, pdfUpload.single('file'), handleMulterError, pdfController.compress);
 
+router.get('/preview/:fileId', pdfController.preview);
 router.get('/download/:fileId', pdfController.download);
 
 module.exports = router;

@@ -2,6 +2,7 @@ const { isValidPdfFile, isValidImageFile } = require('../utils/file-validation')
 const {
   registerOutputFile,
   getOutputFile,
+  touchSession,
   deleteSession,
   scheduleFileDeletion,
 } = require('../utils/session-manager');
@@ -14,11 +15,14 @@ function respondWithOutput(res, sessionId, output, extra = {}) {
     downloadName: output.downloadName,
     mimeType: output.mimeType,
   });
+  const isPdf = output.mimeType === 'application/pdf';
   return res.json({
     ok: true,
     fileId,
+    mimeType: output.mimeType,
     downloadName: output.downloadName,
     downloadUrl: `/api/pdf/download/${fileId}`,
+    previewUrl: isPdf ? `/api/pdf/preview/${fileId}` : null,
     outputSize: output.outputSize,
     pageCount: output.pageCount,
     ...extra,
@@ -156,6 +160,8 @@ async function addText(req, res) {
       y: req.body.y,
       fontSize: req.body.fontSize,
       color: req.body.color,
+      coverBackground: req.body.coverBackground,
+      bgColor: req.body.bgColor,
     });
     return respondWithOutput(res, req.tempSession.sessionId, output);
   } catch (err) {
@@ -215,6 +221,17 @@ async function compress(req, res) {
   }
 }
 
+function preview(req, res) {
+  const file = getOutputFile(req.params.fileId);
+  if (!file) {
+    return res.status(404).json({ error: 'Preview file not found or has expired.' });
+  }
+  touchSession(file.sessionId);
+  res.setHeader('Content-Type', file.mimeType);
+  res.setHeader('Content-Disposition', `inline; filename="${file.downloadName}"`);
+  return res.sendFile(file.fullPath);
+}
+
 function download(req, res) {
   const file = getOutputFile(req.params.fileId);
   if (!file) {
@@ -237,5 +254,6 @@ module.exports = {
   addText,
   addImage,
   compress,
+  preview,
   download,
 };

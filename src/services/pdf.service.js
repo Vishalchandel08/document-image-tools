@@ -163,7 +163,18 @@ function parseHexColor(hex) {
   return rgb(r, g, b);
 }
 
-async function addTextToPdf({ file, sessionDir, text, pageNumber, x, y, fontSize, color }) {
+async function addTextToPdf({
+  file,
+  sessionDir,
+  text,
+  pageNumber,
+  x,
+  y,
+  fontSize,
+  color,
+  coverBackground,
+  bgColor,
+}) {
   const content = String(text || '').trim();
   if (!content) {
     throw new Error('Text content is required.');
@@ -181,12 +192,31 @@ async function addTextToPdf({ file, sessionDir, text, pageNumber, x, y, fontSize
   const posX = Number.isFinite(Number(x)) ? Number(x) : 48;
   const posY = Number.isFinite(Number(y)) ? Number(y) : page.getHeight() - 72;
 
-  page.drawText(content, {
-    x: posX,
-    y: posY,
-    size,
-    font,
-    color: parseHexColor(color),
+  const lines = content.split(/\r?\n/);
+  const lineHeight = size * 1.25;
+
+  if (coverBackground === true || coverBackground === 'true' || coverBackground === 'on') {
+    const padX = 4;
+    const padY = 4;
+    const maxLineWidth = Math.max(...lines.map((line) => font.widthOfTextAtSize(line, size)), 20);
+    const totalHeight = lines.length * lineHeight;
+    page.drawRectangle({
+      x: posX - padX,
+      y: posY - (lines.length - 1) * lineHeight - size * 0.25 - padY,
+      width: maxLineWidth + padX * 2,
+      height: totalHeight + padY * 2,
+      color: parseHexColor(bgColor || '#ffffff'),
+    });
+  }
+
+  lines.forEach((line, i) => {
+    page.drawText(line, {
+      x: posX,
+      y: posY - i * lineHeight,
+      size,
+      font,
+      color: parseHexColor(color),
+    });
   });
 
   const baseName = path.basename(file.originalname, path.extname(file.originalname));
