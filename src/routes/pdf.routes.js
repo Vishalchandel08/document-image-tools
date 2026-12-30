@@ -29,6 +29,7 @@ router.post(
   pdfController.addImage
 );
 router.post('/compress', uploadLimiter, pdfUpload.single('file'), handleMulterError, pdfController.compress);
+router.post('/from-text', pdfController.fromText);
 
 router.get('/preview/:fileId', pdfController.preview);
 router.get('/download/:fileId', pdfController.download);

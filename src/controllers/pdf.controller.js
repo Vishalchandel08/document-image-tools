@@ -1,5 +1,6 @@
 const { isValidPdfFile, isValidImageFile } = require('../utils/file-validation');
 const {
+  createTempSession,
   registerOutputFile,
   getOutputFile,
   touchSession,
@@ -244,6 +245,23 @@ function download(req, res) {
   });
 }
 
+async function fromText(req, res) {
+  const session = createTempSession();
+  try {
+    const { title, text, fontSize } = req.body;
+    const output = await pdfService.createPdfFromText({
+      title: title || 'edited-document',
+      text: text || '',
+      fontSize,
+      sessionDir: session.dir,
+    });
+    return respondWithOutput(res, session.sessionId, output);
+  } catch (err) {
+    deleteSession(session.sessionId);
+    return res.status(400).json({ error: err.message || 'Failed to generate PDF from text.' });
+  }
+}
+
 module.exports = {
   merge,
   split,
@@ -254,6 +272,7 @@ module.exports = {
   addText,
   addImage,
   compress,
+  fromText,
   preview,
   download,
 };

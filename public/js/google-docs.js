@@ -203,5 +203,44 @@
         window.AppUtils.showToast('Network error while generating DOCX.', 'error');
       }
     });
+
+    const localPdfBtn = document.getElementById('localPdfBtn');
+    if (localPdfBtn) {
+      localPdfBtn.addEventListener('click', async () => {
+        const title = document.getElementById('localDocxTitle').value.trim() || 'edited-document';
+        const text = document.getElementById('localDocxText').value;
+        const resultBox = document.getElementById('localDocxResult');
+
+        localPdfBtn.disabled = true;
+        localPdfBtn.textContent = 'Generating...';
+        try {
+          const res = await fetch('/api/pdf/from-text', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title, text }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            window.AppUtils.showToast(data.error || 'Failed to generate PDF.', 'error');
+            return;
+          }
+          resultBox.innerHTML = '';
+          const span = document.createElement('span');
+          span.textContent = `${data.downloadName} — ${window.AppUtils.formatBytes(data.outputSize)} • ${data.pageCount} page(s)`;
+          const link = document.createElement('a');
+          link.href = data.downloadUrl;
+          link.className = 'btn btn-primary btn-sm';
+          link.textContent = 'Download PDF';
+          resultBox.append(span, link);
+          resultBox.classList.remove('hidden');
+          window.AppUtils.showToast('PDF generated from edited text.', 'success');
+        } catch {
+          window.AppUtils.showToast('Network error while generating PDF.', 'error');
+        } finally {
+          localPdfBtn.disabled = false;
+          localPdfBtn.textContent = 'Download PDF';
+        }
+      });
+    }
   });
 })();

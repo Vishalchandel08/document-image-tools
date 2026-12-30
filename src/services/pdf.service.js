@@ -278,6 +278,102 @@ async function compressPdf({ file, sessionDir }) {
   };
 }
 
+function wrapTextLine(line, font, fontSize, maxWidth) {
+  if (!line.trim()) return [''];
+  const words = line.split(/\s+/);
+  const result = [];
+  let current = '';
+
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (font.widthOfTextAtSize(candidate, fontSize) <= maxWidth) {
+      current = candidate;
+    } else {
+      if (current) result.push(current);
+      // Handle single very long word by splitting characters
+      if (font.widthOfTextAtSize(word, fontSize) > maxWidth) {
+        let chunk = '';
+        for (const ch of word) {
+          const next = chunk + ch;
+          if (font.widthOfTextAtSize(next, fontSize) <= maxWidth) {
+            chunk = next;
+          } else {
+            if (chunk) result.push(chunk);
+            chunk = ch;
+          }
+        }
+        current = chunk;
+      } else {
+        current = word;
+      }
+    }
+  }
+  if (current) result.push(current);
+  return result;
+}
+
+async function createPdfFromText({ title, text, sessionDir, fontSize = 11 }) {
+  const pdfDoc = await PDFDocument.create();
+  const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+  const boldFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+
+  const pageWidth = 612; // Letter width in pt
+  const pageHeight = 792; // Letter height in pt
+  const margin = 54;
+  const usableWidth = pageWidth - margin * 2;
+  const size = Math.min(24, Math.max(8, Number(fontSize) || 11));
+  const lineHeight = size * 1.45;
+
+  let page = pdfDoc.addPage([pageWidth, pageHeight]);
+  let cursorY = pageHeight - margin;
+
+  const cleanTitle = String(title || '').trim();
+  if (cleanTitle) {
+    const titleLines = wrapTextLine(cleanTitle, boldFont, 16, usableWidth);
+    for (const tLine of titleLines) {
+      if (cursorY < margin + 20) {
+        page = pdfDoc.addPage([pageWidth, pageHeight]);
+        cursorY = pageHeight - margin;
+      }
+      page.drawText(tLine, {
+        x: margin,
+        y: cursorY,
+        size: 16,
+        font: boldFont,
+        color: rgb(0.06, 0.09, 0.16),
+      });
+      cursorY -= 22;
+    }
+    cursorY -= 8;
+  }
+
+  // Replace unsupported control/non-WinAnsi characters safely for StandardFonts
+  const safeText = String(text || '').replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/g, ' ');
+  const paragraphs = safeText.split(/\r?\n/);
+
+  for (const para of paragraphs) {
+    const lines = wrapTextLine(para, font, size, usableWidth);
+    for (const line of lines) {
+      if (cursorY < margin + lineHeight) {
+        page = pdfDoc.addPage([pageWidth, pageHeight]);
+        cursorY = pageHeight - margin;
+      }
+      if (line) {
+        page.drawText(line, {
+          x: margin,
+          y: cursorY,
+          size,
+          font,
+          color: rgb(0.1, 0.13, 0.19),
+        });
+      }
+      cursorY -= lineHeight;
+    }
+  }
+
+  return savePdf(pdfDoc, sessionDir, cleanTitle || 'edited-document');
+}
+
 module.exports = {
   mergePdfs,
   splitPdf,
@@ -288,4 +384,5 @@ module.exports = {
   addTextToPdf,
   addImageToPdf,
   compressPdf,
+  createPdfFromText,
 };

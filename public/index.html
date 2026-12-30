@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Document &amp; Image Tools</title>
+  <title>Fileviko — Document &amp; Image Tools</title>
+  <link rel="icon" type="image/png" href="/assets/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -19,11 +20,9 @@
   <header class="app-header">
     <div class="header-inner">
       <div class="brand">
-        <span class="brand-icon" aria-hidden="true">D</span>
-        <div>
-          <h1>Document &amp; Image Tools</h1>
-          <p class="brand-sub">Free, private, temporary file processing</p>
-        </div>
+        <a href="/" class="brand-logo-link" aria-label="Fileviko Home">
+          <img src="/assets/fileviko-logo.png" alt="Fileviko" class="brand-logo" />
+        </a>
       </div>
 
       <nav class="nav-tabs" aria-label="Tools navigation">
@@ -172,6 +171,7 @@
           <div class="preview-header">
             <h3>Live PDF Preview</h3>
             <div class="preview-controls">
+              <button type="button" id="pdfExtractTextBtn" class="btn btn-outline btn-sm" disabled>Extract Text to Editor</button>
               <button type="button" id="pdfPrevPage" class="btn btn-outline btn-sm" disabled>Prev</button>
               <span id="pdfPageInfo" class="muted">No file</span>
               <button type="button" id="pdfNextPage" class="btn btn-outline btn-sm" disabled>Next</button>
@@ -238,8 +238,8 @@
       </div>
 
       <div class="card local-docx-card">
-        <h3>Quick Local DOCX Generator</h3>
-        <p class="muted">Create and download a <code>.docx</code> file directly without signing in to Google.</p>
+        <h3>Quick Document Editor (DOCX / PDF)</h3>
+        <p class="muted">Edit extracted PDF text or write from scratch, then export as <code>.docx</code> or <code>.pdf</code> without signing in.</p>
         <form id="localDocxForm">
           <label class="field">
             <span>Document Title</span>
@@ -247,10 +247,11 @@
           </label>
           <label class="field">
             <span>Document Content</span>
-            <textarea id="localDocxText" rows="5" placeholder="Write your document content here..."></textarea>
+            <textarea id="localDocxText" rows="8" placeholder="Write or paste your document content here..."></textarea>
           </label>
           <div class="actions-row">
             <button type="submit" class="btn btn-primary">Download DOCX</button>
+            <button type="button" id="localPdfBtn" class="btn btn-outline">Download PDF</button>
           </div>
         </form>
         <div id="localDocxResult" class="result-box hidden"></div>

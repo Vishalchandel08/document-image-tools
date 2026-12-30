@@ -213,6 +213,7 @@
     const info = document.getElementById('pdfPageInfo');
     const prevBtn = document.getElementById('pdfPrevPage');
     const nextBtn = document.getElementById('pdfNextPage');
+    const extractBtn = document.getElementById('pdfExtractTextBtn');
 
     if (!previewDoc) {
       canvasWrap.classList.add('hidden');
@@ -220,6 +221,7 @@
       info.textContent = 'No file';
       prevBtn.disabled = true;
       nextBtn.disabled = true;
+      if (extractBtn) extractBtn.disabled = true;
       currentViewport = null;
       updateLiveOverlay();
       return;
@@ -245,6 +247,7 @@
     info.textContent = `Page ${safePage} / ${previewDoc.numPages}`;
     prevBtn.disabled = safePage <= 1;
     nextBtn.disabled = safePage >= previewDoc.numPages;
+    if (extractBtn) extractBtn.disabled = false;
 
     updateLiveOverlay();
   }
@@ -412,6 +415,68 @@
         renderPreviewPage(previewPageNum + 1);
         const pageInput = getField('pageNumber');
         if (pageInput) pageInput.value = String(previewPageNum);
+      }
+    });
+
+    document.getElementById('pdfExtractTextBtn').addEventListener('click', async () => {
+      if (!previewDoc) return;
+      const btn = document.getElementById('pdfExtractTextBtn');
+      btn.disabled = true;
+      btn.textContent = 'Extracting...';
+
+      try {
+        const pageTexts = [];
+        for (let p = 1; p <= previewDoc.numPages; p += 1) {
+          const page = await previewDoc.getPage(p);
+          const content = await page.getTextContent();
+          const lines = [];
+          let currentLine = '';
+          let lastY = null;
+
+          for (const item of content.items) {
+            if (!('str' in item)) continue;
+            const y = item.transform ? item.transform[5] : null;
+            if (lastY !== null && y !== null && Math.abs(y - lastY) > 4) {
+              if (currentLine.trim()) lines.push(currentLine.trim());
+              currentLine = item.str;
+            } else {
+              currentLine += (currentLine && item.str && !currentLine.endsWith(' ') && !item.str.startsWith(' ') ? ' ' : '') + item.str;
+            }
+            if (y !== null) lastY = y;
+          }
+          if (currentLine.trim()) lines.push(currentLine.trim());
+          if (lines.length > 0) {
+            pageTexts.push(lines.join('\n'));
+          }
+        }
+
+        const extracted = pageTexts.join('\n\n--- Page Break ---\n\n');
+        const baseName = (workingFile?.name || originalFile?.name || 'extracted-document').replace(/\.pdf$/i, '');
+
+        // Switch to Google Docs / Document Editor tab and populate fields
+        const docsTab = document.querySelector('.nav-tab[data-tab="docs"]');
+        if (docsTab) docsTab.click();
+
+        const titleInput = document.getElementById('localDocxTitle');
+        const textArea = document.getElementById('localDocxText');
+        if (titleInput) titleInput.value = `${baseName}-edited`;
+        if (textArea) {
+          textArea.value = extracted;
+          textArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          textArea.focus();
+        }
+
+        window.AppUtils.showToast(
+          extracted.trim()
+            ? `Extracted text from ${previewDoc.numPages} page(s) into the Document Editor.`
+            : 'No selectable text found (this PDF may be scanned images).',
+          extracted.trim() ? 'success' : 'error'
+        );
+      } catch {
+        window.AppUtils.showToast('Failed to extract text from PDF.', 'error');
+      } finally {
+        btn.disabled = !previewDoc;
+        btn.textContent = 'Extract Text to Editor';
       }
     });
 
